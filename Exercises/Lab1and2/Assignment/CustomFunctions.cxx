@@ -71,6 +71,21 @@ std::vector<double> calculate_magnitude(const std::vector<std::pair<double,doubl
 
 }
 
+// function for printing magnitudes 
+void print_data(const std::vector<double>& magnitudes){
+
+    std::cout << "Magnitudes: " << std::endl;
+
+    for (double magnitude : magnitudes){
+        std::cout << magnitude << std::endl;
+    }
+}
+
+// Printing a string
+void print_data(const std::string& result){
+
+    std::cout << result << std::endl;
+}
 
 // function to fit a straight line to data 
 void fit_straight_line(const std::vector<std::pair<double,double>>& data_points){
@@ -116,7 +131,10 @@ void fit_straight_line(const std::vector<std::pair<double,double>>& data_points)
     double q = ((sum_x2 * sum_y) - (sum_xy * sum_x)) / denominator;
 
     // print equation
-    std::cout << "Best fit line: y = "  << p << "x + (" << q << ")" << std::endl;
+    std::string result = "y = " + std::to_string(p)
+                   + "x + (" + std::to_string(q) + ")";
+
+    print_data(result);
 
     // write result to a new file 
     std::ofstream output_file("StraightLineFit.txt");
@@ -126,7 +144,7 @@ void fit_straight_line(const std::vector<std::pair<double,double>>& data_points)
         return;
     }
 
-    output_file << "y = "  << p << "x + (" << q << ")" << std::endl;
+    output_file << result << std::endl;
 
     output_file.close();
 

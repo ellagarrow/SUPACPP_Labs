@@ -8,6 +8,7 @@
 
 int main(){
 
+    // reading main data file
     std::string input_file = "/workspaces/SUPACPP_Labs/Exercises/Lab1and2/input2D_float.txt"; // define file name
     std::ifstream data_file;  
 
@@ -23,11 +24,24 @@ int main(){
         std::cout << "File: " << input_file << " opened successfully!" << std::endl;
     }
 
+    // reading error data file
+    std::string error_file = "/workspaces/SUPACPP_Labs/Exercises/Lab1and2/error2D_float.txt";
+    std::ifstream error_file;
+
+    error_file.open();
+
+    if (!error_file.is_open()) {
+        std::cout << "Error opening error file!" << std::endl;
+        return -1;
+    }
+
     // using read data function 
     auto data_points = read_data(data_file);
+    auto error_points = read_data(error_file);
 
     // closing the datafile 
     data_file.close(); 
+    error_file.close();
 
     // asking user what function they would like to use
     int choice;
@@ -59,11 +73,7 @@ int main(){
         std::vector<double> magnitudes = calculate_magnitude(data_points);
 
         // print the magnitudes
-        std::cout << "The magnitudes are: " << std::endl;
-
-        for (double magnitude : magnitudes){
-            std::cout << magnitude << std::endl;
-        }
+        print_data(magnitudes);
     }
 
     // option 3
@@ -80,11 +90,7 @@ int main(){
         std::vector<double> magnitudes = calculate_magnitude(data_points);
 
         // print the magnitudes
-        std::cout << "The magnitudes are: " << std::endl;
-
-        for (double magnitude : magnitudes){
-            std::cout << magnitude << std::endl;
-        }
+        print_data(magnitudes);
         
     }
 

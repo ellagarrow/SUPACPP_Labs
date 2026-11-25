@@ -13,5 +13,12 @@ void print_data(const std::vector<std::pair<double, double>>& data_points, int N
 std::vector<double> calculate_magnitude(
     const std::vector<std::pair<double, double>>& data_points);
 
+// Printing magnitudes
+void print_data(const std::vector<double>& magnitudes);
+
+// General string printing function
+void print_data(const std::string& result);
+
 // Fit a straight line function
 void fit_straight_line(const std::vector<std::pair<double,double>>& data_points); 
+
