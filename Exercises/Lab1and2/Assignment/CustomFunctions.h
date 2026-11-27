@@ -20,5 +20,22 @@ void print_data(const std::vector<double>& magnitudes);
 void print_data(const std::string& result);
 
 // Fit a straight line function
-void fit_straight_line(const std::vector<std::pair<double,double>>& data_points); 
+std::string fit_straight_line(const std::vector<std::pair<double,double>>& data_points,
+                       const std::vector<std::pair<double, double>>& error_points); 
 
+// Calculate chi-squared 
+double calculate_chi_squared(const std::vector<std::pair<double, double>>& data_points, 
+                             const std::vector<std::pair<double, double>>& error_points,
+                             double p, double q);
+
+// x^y function
+double x_power_y(double x, int y);
+
+// applying the above function
+std::vector<double> calc_x_power_y(const std::vector<std::pair<double,double>> & data_points);
+
+
+// Saving data functions
+void save_data(const std::vector<double>& values, const std::string& filename);
+
+void save_data(const std::string& result, const std::string& filename);

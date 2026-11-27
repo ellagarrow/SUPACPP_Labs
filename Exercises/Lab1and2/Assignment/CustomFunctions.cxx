@@ -71,13 +71,11 @@ std::vector<double> calculate_magnitude(const std::vector<std::pair<double,doubl
 
 }
 
-// function for printing magnitudes 
-void print_data(const std::vector<double>& magnitudes){
+// function for printing vector results
+void print_data(const std::vector<double>& values){
 
-    std::cout << "Magnitudes: " << std::endl;
-
-    for (double magnitude : magnitudes){
-        std::cout << magnitude << std::endl;
+    for (double value : values){
+        std::cout << value << std::endl;
     }
 }
 
@@ -88,15 +86,15 @@ void print_data(const std::string& result){
 }
 
 // function to fit a straight line to data 
-void fit_straight_line(const std::vector<std::pair<double,double>>& data_points){
+std::string fit_straight_line(const std::vector<std::pair<double,double>>& data_points,
+                       const std::vector<std::pair<double, double>>& error_points){
 
     // number of data points in file
     int n = data_points.size();
 
-    // need at least 2 to fit a line 
-    if (n < 2){
-        std::cout << "Not enough data points" << std::endl;
-        return;
+    // need at least 2 to fit a line, 3 for reduced chi squared
+    if (n < 3){
+        return "Not enough data points";
     }
 
     // setting up the sums in the formulae
@@ -123,30 +121,135 @@ void fit_straight_line(const std::vector<std::pair<double,double>>& data_points)
     
     // protect against dividing by 0
     if (denominator == 0){
-        std::cout << "Cannot fit line!" << std::endl;
-        return;
+        return "Cannot fit line!";
     }
 
     double p = (n * sum_xy - (sum_x * sum_y)) / denominator;
     double q = ((sum_x2 * sum_y) - (sum_xy * sum_x)) / denominator;
 
+    double reduced_chi2 = calculate_chi_squared(data_points, error_points, p, q);
+
     // print equation
     std::string result = "y = " + std::to_string(p)
                    + "x + (" + std::to_string(q) + ")";
 
-    print_data(result);
+    result += "\nReduced Chi Squared = " + std::to_string(reduced_chi2);
 
-    // write result to a new file 
-    std::ofstream output_file("StraightLineFit.txt");
+    return result;
 
-    if (!output_file.is_open()){
-        std::cout << "Error opening output file." << std::endl;
-        return;
+}
+
+// Calculate chi squared 
+double calculate_chi_squared(const std::vector<std::pair<double, double>>& data_points, 
+    const std::vector<std::pair<double, double>>& error_points, 
+    double p, double q){
+
+        // Defining 
+        double chi_squared = 0;
+        int n = data_points.size();
+
+        // Looping through data
+        for (int i = 0; i < n; i++){
+
+            // Defining x and y 
+            double x = data_points[i].first;
+            double y = data_points[i].second;
+
+            // Defining error
+            double error = error_points[i].second;
+
+            // Predicted y from the best fit
+            double y_fit = p * x + q;
+
+            // Reduced Chi squared formula 
+            chi_squared += std::pow((y - y_fit) / error, 2);
+        }
+
+        // Degrees of freedom
+        int ndof = n - 2;
+
+        return chi_squared / ndof; 
     }
 
-    output_file << result << std::endl;
+    // x^y function
+    double x_power_y(double x, int y){
 
-    output_file.close();
+        // Using formula: x^y = x * x^(y-1), recursion
 
-    std::cout << "Fit saved to StraightLineFit.txt" << std::endl;
-}
+        // If exponent is 0, return 1
+        if (y == 0){
+            return 1;
+        }
+
+        // Positive exponent
+        else if (y > 0){
+            return x * x_power_y(x, y - 1); 
+        }
+
+        // Negative exponent
+        else {
+            return x_power_y(x, y + 1) / x;
+        }
+        
+    }
+
+    // Calculating the above x^y
+    std::vector<double> calc_x_power_y(const std::vector<std::pair<double,double>> & data_points){
+
+        // Define results vector
+        std::vector<double> powers;
+
+        // Looping over data
+        for (auto data : data_points){
+
+            double x = data.first;
+            double y = data.second;
+
+            // rounding y to be an integer
+            int y_rounded = std::round(y);
+
+            // calculate x^y
+            double result = x_power_y(x, y_rounded);
+
+            powers.push_back(result);
+        }
+
+        return powers;
+    }
+
+    // Save a vector of numbers to a file
+    void save_data(const std::vector<double>& values, const std::string& filename){
+
+        std::ofstream output_file(filename);
+
+        if (!output_file.is_open()){
+            std::cout << "Error opening output file!" << std::endl;
+            return;
+        }
+
+        for (double value : values){
+            output_file << value << std::endl;
+        }
+
+        output_file.close();
+
+        std::cout << "Results saved to " << filename << std::endl;
+
+    }
+
+    // Save a string to a file
+    void save_data(const std::string& result, const std::string& filename) {
+
+         std::ofstream output_file(filename);
+
+        if (!output_file.is_open()) {
+            std::cout << "Error opening output file!" << std::endl;
+            return;
+        }
+
+        output_file << result << std::endl;
+
+        output_file.close();
+
+        std::cout << "Results saved to " << filename << std::endl;
+    }
