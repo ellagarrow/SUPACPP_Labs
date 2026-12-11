@@ -4,6 +4,7 @@
 
 #pragma once //Replacement for IFNDEF
 
+// class declarartion
 class FiniteFunction{
 
 public:
@@ -23,6 +24,9 @@ public:
   void plotData(std::vector<double> &points, int NBins, bool isdata=true); //NB! use isdata flag to pick between data and sampled distributions
   virtual void printInfo(); //Dump parameter info about the current function (Overridable)
   virtual double callFunction(double x); //Call the function with value x (Overridable)
+
+  // Metropolis algorithm 
+  std::vector<double> sampleMetropolis(int Nsamples, double proposed_sigma);
 
   //Protected members can be accessed by child classes but not users
 protected:

@@ -3,6 +3,10 @@
 #include <vector>
 #include "FiniteFunctions.h"
 #include <filesystem> //To check extensions in a nice way
+#include <random>  // random number generation
+#include <algorithm> // for std::max and std::min
+#include <stdexcept> // for std::invalid_argument
+#include <cmath> 
 
 #include "gnuplot-iostream.h" //Needed to produce plots (not part of the course) 
 
@@ -62,9 +66,28 @@ Integration by hand (output needed to normalise function when plotting)
 ###################
 */ 
 double FiniteFunction::integrate(int Ndiv){ //private
-  //ToDo write an integrator
-  return -99;  
+  //ToDo write an integrator, - I am choosing trapezoidal rule
+
+  // calculate width of each trapezoid, step size
+  double step = (m_RMax - m_RMin) / Ndiv;
+
+  double integral = 0.0; 
+
+  // loop over each trapezoid 
+  for (int i = 0; i < Ndiv; i++) {
+
+    // calculate boundaries
+    double x_left = m_RMin + i * step;
+    double x_right = x_left + step;
+
+    // calculate area of trapezoid and add to integral
+    double area = (0.5 * step) * (callFunction(x_left) + callFunction(x_right));
+
+    integral += area;
+  }
+  return integral;  
 }
+
 double FiniteFunction::integral(int Ndiv) { //public
   if (Ndiv <= 0){
     std::cout << "Invalid number of divisions for integral, setting Ndiv to 1000" <<std::endl;
@@ -238,3 +261,76 @@ void FiniteFunction::generatePlot(Gnuplot &gp){
     gp.send1d(m_samples);
   }
 }
+
+
+// Metropolis algorithm 
+std::vector<double> FiniteFunction::sampleMetropolis(int Nsamples, double proposed_sigma) {
+    
+  // Check for valid input
+  if (Nsamples <= 0 || proposed_sigma <= 0 || m_RMin >= m_RMax) {
+    throw std::invalid_argument("Invalid input parameters.");
+  }
+
+  // Vector to store sampled data
+  std::vector<double> samples;
+
+  // Random number generators
+  std::random_device rd;
+  std::mt19937 gen(rd());
+
+  // Uniform distribution over range
+  std::uniform_real_distribution<double> uniform_x(m_RMin, m_RMax);
+
+  // Uniform distribution between 0 and 1
+  std::uniform_real_distribution<double> uniform_T(0.0, 1.0);
+
+  // Normal distribution for proposing new points
+  std::normal_distribution<double> normal_proposal(0.0, proposed_sigma);
+
+  // Initial position
+  double x = uniform_x(gen);
+
+  // Counter for acceptance rate
+  int accepted = 0;
+
+  // Sampling loop
+  for (int i = 0; i < Nsamples; i++) {
+
+    // Propose point
+    double y = x + normal_proposal(gen);
+
+    // Check if proposed point is within range
+    if (y >= m_RMin && y <= m_RMax) {
+
+      // Evaluate function at both points
+      double f_x = callFunction(x);
+      double f_y = callFunction(y);
+
+      // Calculate acceptance ratio
+      double acceptance_ratio = std::min(f_y / f_x, 1.0);
+      
+      // Generate random threshold
+      double T = uniform_T(gen);
+
+      // Accept or reject
+      if (T < acceptance_ratio) {
+        x = y;
+        accepted++;
+      }
+    }
+
+    // Store the current point
+    samples.push_back(x);
+  }
+
+  // Print acceptance rate
+  double acceptance_rate = 100.0 * accepted / Nsamples;
+
+  std::cout << "Function: " << m_FunctionName << std::endl;
+  std::cout << "Proposed sigma: " << proposed_sigma << std::endl;
+  std::cout << "Acceptance rate: " << acceptance_rate << "%" << std::endl;
+  
+  return samples;
+
+}
+
